@@ -1,0 +1,55 @@
+{
+  "operators": [
+    {
+      "login": "walseg01",
+      "password": "walseg01",
+      "display_name": "段装载员甲",
+      "role": "loader"
+    },
+    {
+      "login": "walseg02",
+      "password": "walseg02",
+      "display_name": "回放值班乙",
+      "role": "replayer"
+    }
+  ],
+  "volumes": [
+    {
+      "vol_key": "VOL-SHARD-01",
+      "shard_id": 1,
+      "quota_pages": 4096,
+      "used_pages": 2,
+      "status": "open",
+      "note": "主段卷",
+      "segments": [
+        {
+          "seg_no": 1,
+          "epoch": 100,
+          "path_label": "fixtures/seed_seg_a.bin",
+          "byte_size": 1024,
+          "page_count": 2,
+          "formal_status": "formal",
+          "last_lsn": 42,
+          "note": "种子段 A"
+        }
+      ]
+    },
+    {
+      "vol_key": "VOL-SHARD-02",
+      "shard_id": 2,
+      "quota_pages": 2048,
+      "used_pages": 0,
+      "status": "open",
+      "note": "备段卷",
+      "segments": []
+    }
+  ],
+  "quarantine_samples": [
+    {
+      "vol_key": "VOL-SHARD-01",
+      "page_index": 99,
+      "error_code": "CRC_FLIP",
+      "raw_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

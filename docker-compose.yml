@@ -1,0 +1,13 @@
+services:
+  walseg:
+    build: .
+    ports:
+      - "15422:15411"
+    environment:
+      WALSEG_DB: /data/walseg.sqlite
+      WALSEG_FIXTURES: /app/fixtures
+      PYTHONPATH: /app/backend
+    volumes:
+      - walseg_data:/data
+volumes:
+  walseg_data:
