@@ -17,6 +17,9 @@ createApp({
       volumes: [],
       selectedVol: "",
       segments: [],
+      slots: [],
+      slotConsistency: null,
+      slotPolicy: null,
       journal: [],
       faults: [],
       lastJob: null,
@@ -64,6 +67,16 @@ createApp({
       const res = await fetch("/api/volumes/" + encodeURIComponent(this.selectedVol) + "/segments", { credentials: "include" });
       const data = await res.json();
       this.segments = data.items || [];
+      await this.loadSlots();
+    },
+    async loadSlots() {
+      if (!this.selectedVol) return;
+      const res = await fetch("/api/volumes/" + encodeURIComponent(this.selectedVol) + "/slots", { credentials: "include" });
+      if (!res.ok) { this.slots = []; this.slotConsistency = null; return; }
+      const data = await res.json();
+      this.slots = data.items || [];
+      this.slotConsistency = data.consistency || null;
+      this.slotPolicy = data.policy || null;
     },
     async loadJournal() {
       const res = await fetch("/api/journal/recent", { credentials: "include" });
@@ -98,7 +111,8 @@ createApp({
     </header>
     <main class="main">
       <WalsegSegmentDeck v-show="view==='segments'" :volumes="volumes" :segments="segments"
-        :selected-vol="selectedVol" @select-vol="onSelectVol"/>
+        :selected-vol="selectedVol" :slots="slots" :consistency="slotConsistency" :policy="slotPolicy"
+        @select-vol="onSelectVol"/>
       <WalsegIngestLane v-show="view==='ingest'" :volumes="volumes" :selected-vol="selectedVol"
         :last-job="lastJob" @ingested="onIngested"/>
       <WalsegJournalRail v-show="view==='journal'" :entries="journal"/>

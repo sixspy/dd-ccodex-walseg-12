@@ -15,8 +15,8 @@ window.WalsegJournalRail = {
       </tbody>
     </table>
     <p v-else class="muted">暂无日志。</p>
-    <p class="muted">seed_segment 行来自 fixtures 冷启动；ingest 行摘要含 good/total 页比。</p>
+    <p class="muted">seed_segment 行来自 fixtures 冷启动；ingest 行摘要含 accepted/total 页比。</p>
     <p class="muted">回放前须核对 LSN 单调性，检查点页 epoch 与数据页保持一致。</p>
-    <p class="muted">争用场景未接线时，日志仅记录单写入者路径。</p>
+    <p class="muted">slot_conflict 行表示同页槽双工抢写中后到帧被硬拒，正式段卷零增。</p>
   </section>`
 };

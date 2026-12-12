@@ -18,8 +18,13 @@ window.WalsegIngestLane = {
         const res = await fetch("/api/ingest/upload", { method: "POST", body: fd, credentials: "include" });
         const data = await res.json();
         if (!data.ok) { this.message = data.message || "投喂失败"; return; }
-        this.message = "作业 " + data.outcome.job_key + " 完成";
-        this.$emit("ingested", data.outcome);
+        const o = data.outcome;
+        if (o.rejected_slots > 0) {
+          this.message = "作业 " + o.job_key + " · 同槽撞写硬拒 " + o.rejected_slots + " 帧（口径 " + o.policy + "）";
+        } else {
+          this.message = "作业 " + o.job_key + " 完成";
+        }
+        this.$emit("ingested", o);
       } finally { this.busy = false; }
     }
   },
@@ -38,7 +43,8 @@ window.WalsegIngestLane = {
     <ul class="muted" style="margin-top:10px;padding-left:18px">
       <li>段文件须为 512 字节整数倍，否则上传直接被拒。</li>
       <li>严检 CRC 开启时单页校验失败会记入隔离廊。</li>
-      <li>配额按好页递增，超限时段卷将拒绝新投喂。</li>
+      <li>配额按正式槽页递增，超限时段卷将拒绝新投喂。</li>
+      <li>同一页槽被两路页帧并发抢写时，先到者独占绿灯，后到帧当场硬拒且不留草稿副本。</li>
     </ul>
   </section>`
 };

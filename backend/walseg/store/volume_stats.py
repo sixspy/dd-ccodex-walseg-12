@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from walseg.store.repos import QuarantineRepo, SegmentRepo, VolumeRepo
+from walseg.store.slots import consistency_report
 from walseg.store.sqlite_store import SqliteStore
 
 
@@ -21,6 +22,8 @@ def volume_dashboard(store: SqliteStore, vol_key: str) -> dict[str, Any] | None:
     used = int(vol["used_pages"])
     quota = int(vol["quota_pages"])
     headroom = max(0, quota - used)
+    with store.connection() as conn:
+        consistency = consistency_report(conn, volume_id)
     return {
         "vol_key": vol_key,
         "shard_id": int(vol["shard_id"]),
@@ -33,6 +36,8 @@ def volume_dashboard(store: SqliteStore, vol_key: str) -> dict[str, Any] | None:
         "quarantine_rows": len(quarantine),
         "status": vol["status"],
         "note": vol["note"],
+        "slot_green": bool(consistency["all_green"]),
+        "slot_consistency": consistency,
     }
 
 

@@ -7,6 +7,7 @@ window.WalsegVolumeBoard = {
       return window.WalsegFormat.formatQuota(card.used_pages, card.quota_pages);
     },
     stateClass(card) {
+      if (!card.slot_green) return "tag-bad";
       const ratio = card.quota_pages ? card.used_pages / card.quota_pages : 0;
       if (ratio >= 1) return "tag-bad";
       if (ratio >= 0.85) return "tag-warn";
@@ -22,6 +23,9 @@ window.WalsegVolumeBoard = {
         <div class="muted">分片 {{ c.shard_id }} · {{ c.status }}</div>
         <div :class="stateClass(c)">{{ quotaLabel(c) }}</div>
         <div class="muted">段 {{ c.segment_count }} · 隔离 {{ c.quarantine_rows }}</div>
+        <div :class="c.slot_green ? 'tag-ok' : 'tag-bad'">
+          页槽 {{ c.slot_green ? '账实一致' : '假绿' }}
+        </div>
         <div class="muted">{{ c.note }}</div>
       </div>
     </div>
